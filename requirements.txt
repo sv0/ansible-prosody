@@ -1,7 +1,6 @@
-ansible-core>=2.11,<=2.20
-ansible-lint>=26.4,<27.0
-molecule-plugins[docker]>=23.5,<26.0
-molecule>=24.2,<26.0
-pytest-testinfra>=10.1,<11.0
-pytest>=9.0.3,<10.0
-requests>=2.32.4
+molecule>=6.0,<27.0
+molecule-plugins[docker]<=27.0
+ansible-core>=2.14,<2.23
+ansible-lint>=6.22,<27.0
+pytest>=8.0,<10.0
+pytest-testinfra>=10.0,<11.0

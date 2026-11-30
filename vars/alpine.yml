@@ -1,0 +1,7 @@
+---
+prosody_packages:
+  - "openssl"
+  - "icu-libs"
+  - "prosody"
+  - "prosody-openrc"
+  - "coturn"
