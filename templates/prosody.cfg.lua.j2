@@ -38,22 +38,22 @@ proxy65_ports = { 5225 }
 modules_enabled = {
 
 	-- Generally required
-		"disco"; -- Service discovery
-		"roster"; -- Allow users to have a roster. Recommended ;)
-		"saslauth"; -- Authentication for clients and servers. Recommended if you want to log in.
-		"tls"; -- Add support for secure TLS on c2s/s2s connections
+	"disco"; -- Service discovery
+	"roster"; -- Allow users to have a roster. Recommended ;)
+	"saslauth"; -- Authentication for clients and servers. Recommended if you want to log in.
+	"tls"; -- Add support for secure TLS on c2s/s2s connections
 
 	-- Not essential, but recommended
-		"blocklist"; -- Allow users to block communications with other users
-		"bookmarks"; -- Synchronise the list of open rooms between clients
-		"carbons"; -- Keep multiple online clients in sync
-		"dialback"; -- Support for verifying remote servers using DNS
-		"limits"; -- Enable bandwidth limiting for XMPP connections
-		"pep"; -- Allow users to store public and private data in their account
-		"private"; -- Legacy account storage mechanism (XEP-0049)
-		"smacks"; -- Stream management and resumption (XEP-0198)
-		"vcard4"; -- User profiles (stored in PEP)
-		"vcard_legacy"; -- Conversion between legacy vCard and PEP Avatar, vcard
+	"blocklist"; -- Allow users to block communications with other users
+	"bookmarks"; -- Synchronise the list of open rooms between clients
+	"carbons"; -- Keep multiple online clients in sync
+	"dialback"; -- Support for verifying remote servers using DNS
+	"limits"; -- Enable bandwidth limiting for XMPP connections
+	"pep"; -- Allow users to store public and private data in their account
+	"private"; -- Legacy account storage mechanism (XEP-0049)
+	"smacks"; -- Stream management and resumption (XEP-0198)
+	"vcard4"; -- User profiles (stored in PEP)
+	"vcard_legacy"; -- Conversion between legacy vCard and PEP Avatar, vcard
 
 	-- Nice to have
 		"csi_simple"; -- Simple but effective traffic optimizations for mobile devices
@@ -74,6 +74,7 @@ modules_enabled = {
 	-- Admin interfaces
 		"admin_adhoc"; -- Allows administration via an XMPP client that supports ad-hoc commands
 		"admin_shell"; -- Allow secure administration via 'prosodyctl shell'
+        "pubsub_serverinfo";
 
 	-- HTTP modules
 		--"bosh"; -- Enable BOSH clients, aka "Jabber over HTTP"
@@ -227,7 +228,7 @@ Component "conference.{{ prosody_vhost }}" "muc"
     }
     restrict_room_creation = "local"
     -- Disable logging by default (can be enabled in room config)
-    muc_log_by_default = {{ prosody_muc_log_by_default | bool }}
+    muc_log_by_default = {{ prosody_muc_log_by_default }}
     muc_log_all_rooms = false -- set to true to force logging of all rooms
     max_history_messages = {{ prosody_max_history_messages }}
     disco_items = {
@@ -236,14 +237,20 @@ Component "conference.{{ prosody_vhost }}" "muc"
 
 Component "{{ prosody_http_default_host }}" "http_file_share"
     -- allow slidgram to use the upload component
-    http_file_share_access = { "slidge.{{ prosody_vhost }}" }
+    http_file_share_access = { {% for component in prosody_components %} "{{ component.name }}.{{ prosody_vhost }}", {% endfor %} }
     {% if prosody_http_external_url %}
     http_external_url = "{{ prosody_http_external_url }}"
     {% endif %}
-    trusted_proxies = { "127.0.0.1", "::1", "192.168.0.99", }
+    trusted_proxies = { "127.0.0.1", "::1", "10.230.217.34", }
+
+{% for component in prosody_components %}
+Component "{{ component.name }}.{{ prosody_vhost }}"
+  component_secret = "{{ component.secret }}"
+
+{% endfor %}
 
 external_services = {
-        ["stun.{{ prosody_vhost }}"] = {
+        ["{{ prosody_turn_external_host }}"] = {
         port="3478";
         transport="udp";
         type="stun";
