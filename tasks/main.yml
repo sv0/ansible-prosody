@@ -125,9 +125,8 @@
     - user
 
 - name: Create Prosody accounts
-  #  set -o pipefail;
   ansible.builtin.shell:
-    cmd: |
+    cmd: >
       set -o pipefail &&
       printf "%s\n%s\n" "{{ item.password }}" "{{ item.password }}"
       | prosodyctl adduser {{ item.username }}
